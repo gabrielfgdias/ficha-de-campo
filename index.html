@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ficha de Campo</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#121212">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#121212;color:#fff;font:14px Roboto,system-ui,sans-serif}
+input,select,textarea,button{font:inherit;color:inherit;background:transparent;border:0;outline:0}
+select option{background:#1e1e1e}
+button{cursor:pointer}
+header{display:flex;align-items:center;gap:16px;height:60px;padding:0 20px;border-bottom:2px solid #9d46ff}
+header h1{margin:0;font-size:22px;letter-spacing:2px;flex:1}
+header button{font-size:20px;font-weight:300;padding:4px 0;border-bottom:2px solid transparent}
+header button.on{border-color:#9d46ff}
+header .esp{flex:1;display:flex;justify-content:flex-end;gap:14px}
+header .esp button{font-size:14px;color:#aaa}
+.roxo{background:#9d46ff;border-radius:3px;padding:7px 12px;font-weight:700;font-size:12px}
+.borda{border:1px solid #9d46ff;border-radius:3px;padding:7px 12px;font-weight:700;font-size:12px;color:#bbb}
+.lin{border-bottom:1px solid #aaa}
+#agentes{max-width:1000px;margin:auto;padding:26px 16px}
+.cards{display:flex;flex-wrap:wrap;gap:16px}
+.ag{width:294px;background:#1e1e1e;border-radius:4px;padding:12px;box-shadow:0 2px 8px #0008}
+.ag h3{margin:8px 0 2px;font-weight:400;font-size:21px}.ag small{color:#888}.ag div{text-align:right;margin-top:8px}
+#ficha{display:grid;grid-template-columns:320px 300px minmax(340px,1fr);gap:20px;max-width:1060px;margin:24px auto;padding:0 10px;align-items:start}
+.topo{grid-column:1/3;display:grid;grid-template-columns:1fr 1fr;gap:6px 20px}
+.topo label{display:flex;align-items:end;gap:8px;font-size:10px;font-weight:700;color:#999;text-transform:uppercase}
+.topo input{flex:1;min-width:0;font-size:14px;color:#fff;text-transform:none;font-weight:400;border-bottom:1px solid #aaa}
+#esq{grid-column:1;grid-row:2}#meio{grid-column:2;grid-row:2}#dir{grid-column:3;grid-row:1/3}
+@media(max-width:1000px){#ficha{grid-template-columns:minmax(0,1fr);max-width:480px}.topo,#esq,#meio,#dir{grid-column:1;grid-row:auto}}
+.roda{position:relative;width:300px;height:270px;margin:0 auto 10px}
+.roda svg{position:absolute;inset:0}
+.roda label{position:absolute;width:74px;height:74px;border:3px solid #fff;border-radius:50%;background:#121212;text-align:center;transform:translate(-50%,-50%);font-size:9px;font-weight:700;line-height:1.1;padding-top:4px}
+.roda label input{width:100%;text-align:center;font-size:22px;height:30px;-moz-appearance:textfield}
+.roda label b{display:block;font-size:14px}
+input::-webkit-inner-spin-button{display:none}
+.cx{border:1px solid #fff;border-radius:2px;height:30px;text-align:center;font-weight:700;width:100%}
+.mini{font-size:10px;color:#999;font-weight:700;text-align:center;text-transform:uppercase}
+.nex{display:grid;grid-template-columns:auto 60px 44px 1fr 110px;gap:6px;align-items:start}
+.nex>b{color:#999;font-size:12px;line-height:30px}
+.bar{margin-top:10px;text-align:center}
+.bar .t{display:flex;border:1px solid #fff5;height:33px;position:relative}
+.fill{position:absolute;left:0;top:0;bottom:0}
+.bar button{position:relative;width:26px;font-size:20px}
+.num{position:relative;flex:1;display:flex;justify-content:center;align-items:center}
+.num input{width:44px;text-align:center}
+.def{display:flex;align-items:center;gap:8px;margin:18px 0 10px}
+.escudo{width:48px;height:52px;border:2px solid #fff;border-radius:4px 4px 50% 50%;display:grid;place-items:center;font-weight:700;font-size:17px}
+.def input{width:30px;text-align:center;border-bottom:1px solid #aaa}
+.def .big{width:44px;font-weight:700;font-size:16px}
+.texto{display:flex;align-items:end;gap:8px;margin-top:12px;font-size:11px;color:#999;font-weight:700}
+.texto input{flex:1;min-width:0;font-size:13px;color:#fff;font-weight:400;border-bottom:1px solid #aaa}
+table{width:100%;border-collapse:collapse;font-size:13px}
+caption{font-weight:700;padding-bottom:6px}
+th{font-size:9px;color:#999;text-transform:uppercase}
+td{height:24px;text-align:center;white-space:nowrap}td:nth-child(2){text-align:left}
+td select{appearance:none;text-align:center}
+td input,td .tre{width:32px;text-align:center;border-bottom:1px solid #777}
+tr.t5 td,tr.t5 select,tr.t5 input,tr.t5 button{color:#388e3c}
+tr.t10 td,tr.t10 select,tr.t10 input,tr.t10 button{color:#1565c0}
+tr.t15 td,tr.t15 select,tr.t15 input,tr.t15 button{color:#ff9800}
+.acoes{display:flex;justify-content:flex-end;gap:10px;margin-bottom:8px}
+nav{display:flex;justify-content:space-between;margin-bottom:22px}
+nav button{font-size:12px;font-weight:700;color:#999;padding:4px;border-bottom:2px solid transparent;text-transform:uppercase}
+nav button.on{color:#fff;border-color:#9d46ff}
+.linha{display:flex;gap:10px;align-items:center;margin-bottom:16px}
+.linha>input{flex:1;min-width:0;border-bottom:1px solid #aaa;padding:6px 0}
+.dir{justify-content:flex-end}
+.inv{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;font-size:11px;font-weight:700;color:#aaa}
+.inv input{width:42px;height:30px;text-align:center;border:1px solid #fff;color:#fff}
+.inv input.lg{width:120px}
+details{background:#1e1e1e;border-radius:4px;margin-bottom:6px;padding:12px}
+summary{cursor:pointer;list-style:none;display:flex;gap:18px;align-items:center;font-weight:700;font-size:12px}
+summary::before{content:"\2304";color:#9d46ff;font-size:20px;line-height:12px}
+details[open] summary::before{transform:rotate(180deg)}
+summary i{display:block;font-style:normal;font-weight:400;color:#9d46ff}
+.corpo{color:#999;white-space:pre-wrap;border-top:1px solid #333;margin-top:10px;padding-top:10px}
+.pe{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;font-weight:700}
+.vazio{text-align:center;font-weight:700;margin-top:120px}
+.atk{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#dir>label{display:block;font-weight:700;font-size:12px;margin-bottom:14px}
+#dir textarea{display:block;width:100%;background:#1e1e1e;border-radius:3px;padding:8px;margin-top:4px;font-weight:400;resize:vertical}
+dialog{background:#1e1e1e;color:#fff;border:0;border-radius:6px;width:min(640px,94vw);padding:16px}
+dialog::backdrop{background:#000a}
+dialog h2{margin:0 0 12px;font-size:20px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.form label,dialog>form>label{display:block;font-size:13px}
+dialog input,dialog select,dialog textarea{display:block;width:100%;border:1px solid #444;border-radius:4px;padding:6px;margin-top:3px}
+#log{position:fixed;right:12px;bottom:12px;width:280px;display:flex;flex-direction:column;gap:6px;z-index:2}
+#log div{background:#1e1e1e;border:1px solid #9d46ff;border-radius:6px;padding:8px}
+#log b{font-size:20px}#log small{color:#999}
+[hidden]{display:none!important}
+#barra{display:none}
+@media(max-width:700px){
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+header{height:52px;padding:0 12px;gap:10px}
+header h1{font-size:15px;letter-spacing:1px}
+header button{font-size:14px}header .esp{flex:0;gap:10px}
+#ficha{display:block;margin:12px auto;padding:0 12px}
+#ficha>section{display:none}
+#ficha[data-v="status"]>#esq,#ficha[data-v="pericias"]>#meio,#ficha[data-v="acoes"]>#dir{display:block}
+#ficha:not([data-v="status"])>.topo{display:none}
+.topo{grid-template-columns:1fr;margin-bottom:12px}
+input,select,textarea{font-size:16px!important}
+.roda label input{font-size:22px!important}
+input[type=number],td select{min-height:32px}
+button{min-height:40px;min-width:36px;touch-action:manipulation}
+.roda button{min-height:22px;min-width:0}
+.bar .t{height:48px}.bar button{width:44px;font-size:24px}
+.cx{height:40px}
+.nex{grid-template-columns:auto 84px 56px 1fr 104px}
+.nex>b{line-height:40px}
+.def{flex-wrap:wrap}
+table{font-size:14px}td{height:44px}td:nth-child(2){white-space:normal}
+th:first-child,td:first-child{width:40px}td:first-child button{font-size:22px;width:40px}
+td input,td .tre{width:36px}
+nav{position:sticky;top:0;background:#121212;z-index:1;overflow-x:auto;gap:2px}nav button{font-size:11px;padding:4px 2px;min-width:0}
+summary{min-height:32px}
+.atk button{flex:1}
+.acoes button{width:100%}
+dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}
+#log{left:8px;right:8px;width:auto;bottom:calc(68px + env(safe-area-inset-bottom))}
+#barra:not([hidden]){display:flex;position:fixed;left:0;right:0;bottom:0;background:#1e1e1e;border-top:2px solid #9d46ff;padding-bottom:env(safe-area-inset-bottom);z-index:3}
+#barra button{flex:1;height:58px;font-weight:700;color:#999}
+#barra button.on{color:#fff;background:#9d46ff33}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>FICHA DE CAMPO</h1>
+  <button id="ir" class="on">Agentes</button>
+  <span class="esp"><button id="exp">Exportar</button><button id="imp">Importar</button></span>
+  <input type="file" id="file" accept=".json" hidden>
+</header>
+<section id="agentes"></section>
+<main id="ficha" data-v="status" hidden><div class="topo" id="topo"></div><section id="esq"></section><section id="meio"></section><section id="dir"></section></main>
+<div id="barra" hidden><button data-v="status" class="on">Status</button><button data-v="pericias">Perícias</button><button data-v="acoes">Ações</button></div>
+<dialog id="dlg"></dialog>
+<div id="log" aria-live="polite"></div>
+<script>
+const ATR=['AGI','FOR','INT','PRE','VIG'];
+const PER='Acrobacia+:AGI,Adestramento*:PRE,Artes*:PRE,Atletismo:FOR,Atualidades:INT,Ciências*:INT,Crime*+:AGI,Diplomacia:PRE,Enganação:PRE,Fortitude:VIG,Furtividade+:AGI,Iniciativa:AGI,Intimidação:PRE,Intuição:PRE,Investigação:INT,Luta:FOR,Medicina:INT,Ocultismo*:INT,Percepção:PRE,Pilotagem*:AGI,Pontaria:AGI,Profissão*:INT,Reflexos:AGI,Religião*:PRE,Sobrevivência:INT,Tática*:INT,Tecnologia*:INT,Vontade:PRE'.split(',').map(s=>s.split(':'));
+
+function novoAgente(){return{nome:'Novo agente',jogador:'',origem:'',classe:'',atr:{AGI:1,FOR:1,INT:1,PRE:1,VIG:1},nex:'5%',peturno:1,desl:'9 m / 6 q',
+vida:[20,20],san:[12,12],pe:[2,2],defEq:0,defOut:0,bloqueio:0,protecao:'',resist:'',prof:'',
+per:Object.fromEntries(PER.map(([n,a])=>[n,{a,t:0,o:0}])),
+ataques:[],habs:[],rituais:[],dt:10,itens:[],prestigio:0,patente:'Recruta',limite:[2,0,0,0],credito:'Baixo',carga:5,
+auto:true,pvNex:0,peNex:0,desc:{Anotações:'',Aparência:'',Personalidade:'',Histórico:'',Objetivo:''}}}
+
+const KEY='fichaDeCampo';
+let db;try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!db||!db.lista?.length)db={lista:[novoAgente()],i:0};
+let c,aba='Combate',tela='agentes',filtro='',ed=null;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const salvar=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const get=p=>p.split('.').reduce((o,k)=>o[k],c);
+const set=(p,v)=>{const k=p.split('.'),u=k.pop();k.reduce((o,x)=>o[x],c)[u]=v};
+const inp=(p,tipo='text',extra='')=>`<input type="${tipo}" data-p="${p}" value="${esc(get(p))}" ${extra}>`;
+const bonus=n=>(+c.per[n].t||0)+(+c.per[n].o||0)-(n.includes('+')&&sobrecarga()?5:0);
+
+function barra(rot,k,cor){const[a,m]=c[k];return `<div class="bar"><div class="mini">${rot}</div><div class="t">
+<div class="fill" style="width:${Math.max(0,Math.min(100,a/(m||1)*100))}%;background:${cor}"></div>
+<button data-bar="${k},-5">«</button><button data-bar="${k},-1">‹</button><div class="num">${inp(k+'.0','number')}/${inp(k+'.1','number')}</div>
+<button data-bar="${k},1">›</button><button data-bar="${k},5">»</button></div></div>`}
+
+function roda(){const pos={AGI:[150,42],FOR:[58,108],INT:[242,108],PRE:[92,218],VIG:[208,218]};
+return `<div class="roda"><svg viewBox="0 0 300 270" fill="none" stroke="#fff" stroke-width="3"><circle cx="150" cy="138" r="56"/>${Object.values(pos).map(([x,y])=>`<line x1="150" y1="138" x2="${x}" y2="${y}"/>`).join('')}<circle cx="150" cy="138" r="46" fill="#fff"/><text x="150" y="143" fill="#000" stroke="none" text-anchor="middle" font-size="13" font-weight="700">ATRIBUTOS</text></svg>
+${ATR.map(a=>`<label style="left:${pos[a][0]}px;top:${pos[a][1]}px">${inp('atr.'+a,'number')}<button data-atr="${a}" title="Rolar ${a}" style="display:block;width:100%;font-weight:700;font-size:14px">${a}</button></label>`).join('')}</div>`}
+
+const campoTexto=(r,p)=>`<label class="texto">${r}${inp(p)}</label>`;
+
+function cartao(l,x,i){
+const linha=l=='itens'&&x.info?`<i>${esc(x.info)}</i>`:l=='rituais'&&x.info?`<i>${esc(x.info)}</i>`:'';
+return `<details data-k="${l}${i}" data-nome="${esc(x.nome.toLowerCase())}"><summary><span>${esc(x.nome)}${linha}</span></summary><div class="corpo">${l=='itens'?`Categoria: ${esc(x.cat)}\nEspaços: ${esc(x.esp)}\n`:''}${esc(x.texto)}<div class="pe"><button data-rm="${l},${i}" style="color:#c55">Remover</button><button data-ed="${l},${i}">Editar</button></div></div></details>`}
+const lista=l=>c[l].map((x,i)=>cartao(l,x,i)).join('');
+const busca=r=>`<div class="linha"><input id="filtro" placeholder="${r}" value="${esc(filtro)}"></div>`;
+const vazio=t=>`<p class="vazio">${t}</p>`;
+
+function direita(){
+const abas=['Combate','Habilidades','Rituais','Inventário','Descrição'];
+let h=`<div class="acoes"><button class="borda" data-agente="exportar">Exportar ficha</button></div><nav>${abas.map(a=>`<button data-aba="${a}" class="${a==aba?'on':''}">${a}</button>`).join('')}</nav>`;
+if(aba=='Combate'){h+=`<div class="linha"><input id="livre" placeholder="Rolar dados (2d6+3 ou 3#d20+5)"><button id="rolar" title="Rolar">🎲</button></div><div class="linha dir"><button class="borda" data-add="ataques">Novo Ataque</button></div>`;
+h+=c.ataques.length?c.ataques.map((x,i)=>`<details data-k="atk${i}"><summary><span>${esc(x.nome)}<i>Dano: ${esc(x.dano)}${x.extra?' + '+esc(x.extra):''} · Crítico: ${esc(x.crit)}/x${esc(x.mult)}</i></span></summary><div class="corpo">${esc(x.tipo)} · ${esc(x.alcance)}<div class="pe"><button data-rm="ataques,${i}" style="color:#c55">Remover</button><button data-ed="ataques,${i}">Editar</button></div></div></details>
+<div class="atk linha"><button class="roxo" data-atk="${i}">Ataque</button><button class="borda" data-dano="${i},0">Dano</button><button class="borda" data-dano="${i},1">Crítico</button></div>`).join(''):vazio('Você ainda não possui ataques')}
+if(aba=='Habilidades')h+=busca('Filtrar habilidades')+`<div class="linha dir"><button class="borda" data-add="habs">Nova Habilidade</button></div>`+(lista('habs')||vazio('Você ainda não possui habilidades'));
+if(aba=='Rituais')h+=`<div class="inv" style="justify-content:flex-end">DT DE RITUAIS ${inp('dt','number')}</div><div class="linha dir"><button class="borda" data-add="rituais">Novo Ritual</button></div>`+(lista('rituais')||vazio('Você ainda não possui rituais'));
+if(aba=='Inventário'){const cats=[1,2,3,4].map(n=>c.itens.filter(x=>+x.cat==n).length),usado=c.itens.reduce((s,x)=>s+(+x.esp||0),0);
+h+=busca('Filtrar itens')+`<div class="inv">PONTOS DE PRESTÍGIO ${inp('prestigio','number')} PATENTE ${inp('patente','text','class="lg"')}</div>
+<div class="inv">LIMITE DE ITENS ${[0,1,2,3].map(i=>inp('limite.'+i,'number')).join('')}</div>
+<div class="inv">NO INVENTÁRIO ${cats.map(n=>`<input readonly value="${n}">`).join('')}</div>
+<div class="inv">LIMITE DE CRÉDITO ${inp('credito','text','class="lg"')} CARGA MÁX. <input readonly value="${usado}">${inp('carga','number')}</div>
+<div class="inv">NOVO ${['Arma','Munição','Proteção','Geral','Item Amald.'].map(t=>`<button class="borda" data-add="itens" data-tipo="${t}">${t}</button>`).join('')}</div>`+lista('itens')}
+if(aba=='Descrição')h+=Object.keys(c.desc).map(k=>`<label>${k}<textarea rows="${k=='Histórico'?10:4}" data-p="desc.${k}">${esc(c.desc[k])}</textarea></label>`).join('');
+return h}
+
+function filtrar(){document.querySelectorAll('#dir details[data-nome]').forEach(e=>e.hidden=!e.dataset.nome.includes(filtro.toLowerCase()))}
+
+function render(){
+$('#barra').hidden=tela!='ficha';
+$('#agentes').hidden=tela!='agentes';$('#ficha').hidden=tela!='ficha';$('#exp').hidden=$('#imp').hidden=false;
+if(tela=='agentes'){$('#exp').hidden=true;
+$('#agentes').innerHTML=`<div style="text-align:right"><button class="roxo" id="novo">Novo Agente</button></div><h3>Agentes: ${db.lista.length}</h3><div class="cards">${db.lista.map((a,i)=>`<div class="ag"><h3>${esc(a.nome)}</h3>${esc(a.classe)}<br><small>${esc(a.jogador)}</small><div><button data-apagar="${i}" style="color:#c55;margin-right:12px">Apagar</button><button class="roxo" data-abrir="${i}">Acessar Ficha</button></div></div>`).join('')}</div>`;return}
+c=db.lista[db.i];
+if(c.auto===undefined)c.auto=false;
+calcular();salvar();
+const def=10+(+c.atr.AGI)+(+c.defEq)+(+c.defOut)-(sobrecarga()?5:0);
+$('#topo').innerHTML=[['Personagem','nome'],['Jogador','jogador'],['Origem','origem']].map(([r,p])=>`<label>${r}${inp(p)}</label>`).join('')+`<label>Classe<select data-p="classe" style="flex:1;border-bottom:1px solid #aaa">${[...new Set([c.classe,'',...Object.keys(CLASSES)])].map(o=>`<option ${o==c.classe?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
+$('#esq').innerHTML=roda()+`<div class="nex"><b>NEX</b><select class="cx" data-p="nex">${NEXS.map(v=>`<option ${v==c.nex?'selected':''}>${v}</option>`).join('')}</select><div>${inp('peturno','number','class="cx"')}<div class="mini">PE/Turno</div></div><span></span><div>${inp('desl','text','class="cx"')}<div class="mini">Deslocamento</div></div></div>
+${barra('Vida','vida','#b21f1f')}${barra('Sanidade','san','#8a2be2')}${barra('Esforço','pe','#ff8c0a')}
+<div class="def"><div class="escudo">${def}</div><div><b class="mini">Defesa</b><div class="mini">= 10 + AGI + ${inp('defEq','number')} + ${inp('defOut','number')}<br>Equip. · Outros</div></div>
+<div class="mini" style="margin-left:auto">Bloqueio<br>${inp('bloqueio','number','class="big"')}</div><div class="mini">Esquiva<br><input class="big" readonly value="${def+bonus('Reflexos')}"></div></div>
+<label class="texto"><input type="checkbox" data-p="auto" ${c.auto?'checked':''} style="flex:none;width:16px;height:16px"> CALCULAR PV, PE, SANIDADE, DT E CARGA</label>
+<div class="texto">BÔNUS POR NEX: PV ${inp('pvNex','number')} PE ${inp('peNex','number')}</div>
+${sobrecarga()?'<p style="color:#f66;font-weight:700">Sobrecarregado: -5 na Defesa e nas perícias com +, -3 m de deslocamento.</p>':''}
+${campoTexto('PROTEÇÃO','protecao')}${campoTexto('RESISTÊNCIAS','resist')}${campoTexto('PROFICIÊNCIAS','prof')}`;
+$('#meio').innerHTML=`<table><caption>PERÍCIAS</caption><tr><th></th><th style="text-align:left">Perícia</th><th>Dados</th><th>Bônus</th><th>Treino</th><th>Outros</th></tr>
+${PER.map(([n])=>{const p=c.per[n];return `<tr class="t${p.t}"><td><button data-per="${n}" title="Rolar ${n}">⬢</button></td><td>${n}</td>
+<td>(<select data-p="per.${n}.a">${ATR.map(a=>`<option ${a==p.a?'selected':''}>${a}</option>`).join('')}</select>)</td><td>( ${bonus(n)} )</td>
+<td><select class="tre" data-p="per.${n}.t">${[0,5,10,15].map(v=>`<option ${v==p.t?'selected':''}>${v}</option>`).join('')}</select></td>
+<td>${inp('per.'+n+'.o','number')}</td></tr>`}).join('')}</table><div class="mini" style="text-align:left;margin-top:6px">+ Penalidade de carga. * Somente treinada.</div>`;
+const abertos=[...document.querySelectorAll('#dir details[open]')].map(e=>e.dataset.k);
+$('#dir').innerHTML=direita();
+abertos.forEach(k=>{const e=document.querySelector(`details[data-k="${k}"]`);if(e)e.open=true});
+filtrar()}
+
+const CAMPOS={ataques:[['nome','Nome'],['dano','Dano'],['crit','Crítico','number'],['mult','Multiplicador','number'],['bonus','Ataque bônus','number'],['tipo','Tipo de dano'],['alcance','Alcance'],['pericia','Perícia',PER.map(p=>p[0])],['atrDano','Atributo no dano',['',...ATR]],['extra','Dano extra']],
+habs:[['nome','Nome']],rituais:[['nome','Nome'],['info','Elemento / círculo / custo']],itens:[['nome','Nome'],['info','Dano / defesa / detalhes'],['cat','Categoria','number'],['esp','Espaços','number']]};
+const TIT={ataques:'Ataque',habs:'Habilidade',rituais:'Ritual',itens:'Item'};
+const PADRAO={ataques:{nome:'Novo ataque',dano:'1d4',crit:20,mult:2,bonus:0,tipo:'',alcance:'',pericia:'Luta',atrDano:'FOR',extra:''},habs:{nome:'',texto:''},rituais:{nome:'',info:'',texto:''},itens:{nome:'',info:'',cat:0,esp:1,texto:''}};
+
+function abrir(l,i,tipo){ed={l,i};const x=i==null?{...PADRAO[l],...(tipo?{info:tipo}:{})}:c[l][i];
+$('#dlg').innerHTML=`<form><h2>${i==null?'Adicionar':'Editar'} ${TIT[l]}</h2><div class="form">${CAMPOS[l].map(([k,r,t])=>`<label>${r}${Array.isArray(t)?`<select name="${k}">${t.map(o=>`<option ${o==x[k]?'selected':''}>${o}</option>`).join('')}</select>`:`<input name="${k}" type="${t||'text'}" value="${esc(x[k])}" ${k=='nome'?'required':''}>`}</label>`).join('')}</div>
+${l!='ataques'?`<label style="margin-top:10px">Descrição<textarea name="texto" rows="6">${esc(x.texto)}</textarea></label>`:''}
+<div class="pe"><button type="button" id="fechar">Cancelar</button><button class="roxo">Salvar</button></div></form>`;
+$('#dlg').showModal()}
+
+document.addEventListener('submit',e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));
+for(const[k,,t] of CAMPOS[ed.l])if(t=='number')v[k]=+v[k]||0;
+if(ed.i==null)c[ed.l].push({...PADRAO[ed.l],...v});else Object.assign(c[ed.l][ed.i],v);
+salvar();$('#dlg').close();render()});
+
+function exportar(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(c,null,1)],{type:'application/json'}));a.download=c.nome.replace(/[^\p{L}\p{N}]+/gu,'-')+'.json';a.click()}
+// [PV inicial, PV por nível, PE inicial, PE por nível, SAN inicial, SAN por nível]
+const CLASSES={Combatente:[20,4,2,2,12,3],Especialista:[16,3,3,3,16,4],Ocultista:[12,2,4,4,20,5]};
+const NEXS=['5%','10%','15%','20%','25%','30%','35%','40%','45%','50%','55%','60%','65%','70%','75%','80%','85%','90%','95%','99%'];
+const nivel=()=>Math.max(1,NEXS.indexOf(c.nex)+1);
+const sobrecarga=()=>c.itens.reduce((t,x)=>t+(+x.esp||0),0)>+c.carga;
+function calcular(){const k=CLASSES[c.classe];if(!c.auto||!k)return;
+const n=nivel(),vig=+c.atr.VIG,pre=+c.atr.PRE,f=+c.atr.FOR;
+const novo={vida:k[0]+vig+(n-1)*(k[1]+vig)+n*(+c.pvNex||0),pe:k[2]+pre+(n-1)*(k[3]+pre)+n*(+c.peNex||0),san:k[4]+(n-1)*k[5]};
+for(const x in novo){const[a,m]=c[x];c[x]=[Math.min(novo[x],+a),novo[x]]}
+c.peturno=n;c.dt=10+n+pre;c.carga=f>0?5*f:2}
+const d=f=>1+Math.floor(Math.random()*f);
+function mostrar(t,total,det){const e=document.createElement('div');e.innerHTML=`${esc(t)}<br><b>${total}</b> <small>${esc(det)}</small>`;$('#log').prepend(e);while($('#log').children.length>(innerWidth<=700?1:4))$('#log').lastChild.remove();setTimeout(()=>e.remove(),20000);e.onclick=()=>e.remove()}
+// Teste: rola d20 igual ao atributo e fica com o maior; atributo 0 rola 2d20 e fica com o menor.
+function teste(atr,bn){const n=+c.atr[atr]||0,r=Array.from({length:n>0?n:2},()=>d(20)),dado=n>0?Math.max(...r):Math.min(...r);return{dado,total:dado+bn,det:`[${r.join(', ')}] + ${bn}${n>0?'':' (pior de 2)'}`}}
+// Fórmula como 2d6+1d4+3; "vezes" multiplica só a quantidade de dados.
+function formula(f,vezes=1){let total=0;const det=[];const partes=String(f).replace(/\s/g,'').match(/[+-]?[^+-]+/g)||[];
+for(const p of partes){const s=p[0]=='-'?-1:1,t=p.replace(/^[+-]/,''),m=t.match(/^(\d*)d(\d+)$/i);
+if(m&&+m[2]>0){const r=Array.from({length:Math.min(100,(+m[1]||1)*vezes)},()=>d(+m[2]));total+=s*r.reduce((a,b)=>a+b,0);det.push(`${s<0?'-':''}[${r.join(', ')}]`)}
+else if(/^\d+$/.test(t)){total+=s*+t;det.push((s<0?'-':'+')+t)}else return null}
+return partes.length?{total,det:det.join(' ')}:null}
+
+document.addEventListener('input',e=>{if(e.target.id=='filtro'){filtro=e.target.value;filtrar()}});
+document.addEventListener('change',e=>{const t=e.target,p=t.dataset.p;if(!p)return;
+set(p,t.type=='checkbox'?t.checked:t.type=='number'||/\.t$/.test(p)?+t.value:t.value);salvar();
+if(t.tagName!='TEXTAREA')setTimeout(()=>{const f=document.activeElement?.dataset?.p;render();if(f)document.querySelector(`[data-p="${f}"]`)?.focus()},150)});
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset;
+if(q.v){$('#ficha').dataset.v=q.v;document.querySelectorAll('#barra button').forEach(x=>x.classList.toggle('on',x==b));scrollTo(0,0)}
+else if(b.id=='ir'){tela='agentes';render()}
+else if(q.abrir){db.i=+q.abrir;tela='ficha';aba='Combate';filtro='';$('#dir').innerHTML='';salvar();render()}
+else if(q.apagar){if(db.lista.length==1)alert('Crie outro agente antes de apagar o único.');else if(confirm('Apagar '+db.lista[q.apagar].nome+'? Não dá para desfazer.')){db.lista.splice(+q.apagar,1);db.i=0;salvar();render()}}
+else if(q.agente)exportar();
+else if(q.aba){aba=q.aba;filtro='';$('#dir').innerHTML='';render()}
+else if(q.bar){const[k,v]=q.bar.split(',');c[k][0]=Math.max(0,Math.min(+c[k][1],+c[k][0]+ +v));salvar();render()}
+else if(q.atr){const r=teste(q.atr,0);mostrar('Teste de '+q.atr,r.total,r.det)}
+else if(q.per){const r=teste(c.per[q.per].a,bonus(q.per));mostrar(q.per,r.total,r.det)}
+else if(q.atk){const x=c.ataques[q.atk],r=teste(c.per[x.pericia].a,bonus(x.pericia)+(+x.bonus||0));mostrar(x.nome+(r.dado>=+x.crit?' — CRÍTICO!':''),r.total,r.det)}
+else if(q.dano){const[i,cr]=q.dano.split(',').map(Number),x=c.ataques[i],v=cr?+x.mult||2:1,bn=+c.atr[x.atrDano]||0;
+for(const[rot,f,soma] of [['Dano extra',x.extra,0],['Dano',x.dano,bn]]){if(!f)continue;const r=formula(f,v);if(!r){alert('Fórmula inválida: '+f);continue}mostrar(`${rot}${cr?' crítico':''}: ${x.nome}`,r.total+soma,r.det+(soma?` + ${soma}`:''))}}
+else if(b.id=='rolar'){const f=$('#livre').value,m=f.replace(/\s/g,'').match(/^(\d{1,2})#d20([+-]\d+)?$/i);
+if(m&&+m[1]>0){const v=Array.from({length:+m[1]},()=>d(20));mostrar(f,Math.max(...v)+(+m[2]||0),`[${v.join(', ')}] ${m[2]||''}`)}
+else{const r=formula(f);r?mostrar(f,r.total,r.det):alert('Use algo como 2d6+3 ou 3#d20+5')}}
+else if(q.add)abrir(q.add,null,q.tipo);
+else if(q.ed){const[l,i]=q.ed.split(',');abrir(l,+i)}
+else if(q.rm){const[l,i]=q.rm.split(',');if(confirm('Remover "'+c[l][i].nome+'"?')){c[l].splice(+i,1);document.querySelectorAll('#dir details').forEach(x=>x.open=false);salvar();render()}}
+else if(b.id=='fechar')$('#dlg').close();
+else if(b.id=='novo'){db.lista.push(novoAgente());db.i=db.lista.length-1;tela='ficha';$('#dir').innerHTML='';salvar();render()}
+else if(b.id=='exp')exportar();
+else if(b.id=='imp')$('#file').click()});
+
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='livre')$('#rolar').click()});
+$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const a=JSON.parse(await f.text());if(!a.per||!a.atr)throw 0;db.lista.push({...novoAgente(),...a});db.i=db.lista.length-1;tela='agentes';salvar();render()}catch(x){alert('Arquivo não é uma ficha válida.')}e.target.value=''};
+render();
+</script>
+</body>
+</html>
