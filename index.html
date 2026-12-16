@@ -128,6 +128,9 @@ dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius
 #barra button{flex:1;height:58px;font-weight:700;color:#999}
 #barra button.on{color:#fff;background:#9d46ff33}
 }
+#cat-lista{max-height:60vh;overflow:auto;margin:10px 0}
+#cat-lista button{display:block;width:100%;text-align:left;background:#121212;border-radius:4px;padding:8px 10px;margin-bottom:4px;font-weight:700}
+#cat-lista small{display:block;font-weight:400;color:#999}
 </style>
 </head>
 <body>
@@ -185,13 +188,13 @@ const vazio=t=>`<p class="vazio">${t}</p>`;
 function direita(){
 const abas=['Combate','Habilidades','Rituais','Inventário','Descrição'];
 let h=`<div class="acoes"><button class="borda" data-agente="exportar">Exportar ficha</button></div><nav>${abas.map(a=>`<button data-aba="${a}" class="${a==aba?'on':''}">${a}</button>`).join('')}</nav>`;
-if(aba=='Combate'){h+=`<div class="linha"><input id="livre" placeholder="Rolar dados (2d6+3 ou 3#d20+5)"><button id="rolar" title="Rolar">🎲</button></div><div class="linha dir"><button class="borda" data-add="ataques">Novo Ataque</button></div>`;
+if(aba=='Combate'){h+=`<div class="linha"><input id="livre" placeholder="Rolar dados (2d6+3 ou 3#d20+5)"><button id="rolar" title="Rolar">🎲</button></div><div class="linha dir"><button class="borda" data-add="ataques">Novo Ataque</button></div>`+botaoCat('ataques');
 h+=c.ataques.length?c.ataques.map((x,i)=>`<details data-k="atk${i}"><summary><span>${esc(x.nome)}<i>Dano: ${esc(x.dano)}${x.extra?' + '+esc(x.extra):''} · Crítico: ${esc(x.crit)}/x${esc(x.mult)}</i></span></summary><div class="corpo">${esc(x.tipo)} · ${esc(x.alcance)}<div class="pe"><button data-rm="ataques,${i}" style="color:#c55">Remover</button><button data-ed="ataques,${i}">Editar</button></div></div></details>
 <div class="atk linha"><button class="roxo" data-atk="${i}">Ataque</button><button class="borda" data-dano="${i},0">Dano</button><button class="borda" data-dano="${i},1">Crítico</button></div>`).join(''):vazio('Você ainda não possui ataques')}
-if(aba=='Habilidades')h+=busca('Filtrar habilidades')+`<div class="linha dir"><button class="borda" data-add="habs">Nova Habilidade</button></div>`+(lista('habs')||vazio('Você ainda não possui habilidades'));
-if(aba=='Rituais')h+=`<div class="inv" style="justify-content:flex-end">DT DE RITUAIS ${inp('dt','number')}</div><div class="linha dir"><button class="borda" data-add="rituais">Novo Ritual</button></div>`+(lista('rituais')||vazio('Você ainda não possui rituais'));
+if(aba=='Habilidades')h+=busca('Filtrar habilidades')+botaoCat('habs')+`<div class="linha dir"><button class="borda" data-add="habs">Nova Habilidade</button></div>`+(lista('habs')||vazio('Você ainda não possui habilidades'));
+if(aba=='Rituais')h+=botaoCat('rituais')+`<div class="inv" style="justify-content:flex-end">DT DE RITUAIS ${inp('dt','number')}</div><div class="linha dir"><button class="borda" data-add="rituais">Novo Ritual</button></div>`+(lista('rituais')||vazio('Você ainda não possui rituais'));
 if(aba=='Inventário'){const cats=[1,2,3,4].map(n=>c.itens.filter(x=>+x.cat==n).length),usado=c.itens.reduce((s,x)=>s+(+x.esp||0),0);
-h+=busca('Filtrar itens')+`<div class="inv">PONTOS DE PRESTÍGIO ${inp('prestigio','number')} PATENTE ${inp('patente','text','class="lg"')}</div>
+h+=busca('Filtrar itens')+botaoCat('itens')+`<div class="inv">PONTOS DE PRESTÍGIO ${inp('prestigio','number')} PATENTE ${inp('patente','text','class="lg"')}</div>
 <div class="inv">LIMITE DE ITENS ${[0,1,2,3].map(i=>inp('limite.'+i,'number')).join('')}</div>
 <div class="inv">NO INVENTÁRIO ${cats.map(n=>`<input readonly value="${n}">`).join('')}</div>
 <div class="inv">LIMITE DE CRÉDITO ${inp('credito','text','class="lg"')} CARGA MÁX. <input readonly value="${usado}">${inp('carga','number')}</div>
@@ -245,6 +248,22 @@ for(const[k,,t] of CAMPOS[ed.l])if(t=='number')v[k]=+v[k]||0;
 if(ed.i==null)c[ed.l].push({...PADRAO[ed.l],...v});else Object.assign(c[ed.l][ed.i],v);
 salvar();$('#dlg').close();render()});
 
+const CATKEY='fichaCatalogo';
+const catalogo=()=>{try{return JSON.parse(localStorage.getItem(CATKEY))}catch(e){return null}};
+const semAcento=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const GRUPOS={ataques:['armas'],habs:['habs'],rituais:['rituais'],itens:['armas','protecoes']};
+const botaoCat=l=>`<div class="linha dir"><button class="roxo" data-cat="${l}">Adicionar do catálogo</button></div>`;
+const resumo=(g,x)=>[g=='armas'?`${x.dano} · crítico ${x.crit}/x${x.mult} · ${x.tipo}`:x.info,`p. ${x.pag}`].join(' · ');
+function abrirCatalogo(l){const cat=catalogo();
+if(!cat)return alert('Primeiro toque em Importar e escolha o arquivo catalogo.json.');
+const todos=GRUPOS[l].flatMap(g=>cat[g].map((x,i)=>({g,i,x})));
+$('#dlg').innerHTML=`<h2>Catálogo</h2><input id="cat-busca" placeholder="Buscar por nome ou detalhe"><div id="cat-lista">${todos.map(({g,i,x})=>`<button data-pega="${l},${g},${i}" data-busca="${esc(semAcento(x.nome+' '+resumo(g,x)))}">${esc(x.nome)}<small>${esc(resumo(g,x))}</small></button>`).join('')}</div><div class="pe"><button type="button" id="fechar">Fechar</button></div>`;
+$('#dlg').showModal()}
+function pegar(l,g,i){const x=catalogo()[g][i],ref=`Ver livro, p. ${x.pag}.`;
+if(l=='ataques')c.ataques.push({nome:x.nome,pericia:x.tipo=='Balístico'||x.alcance?'Pontaria':'Luta',bonus:0,dano:x.dano.split('/')[0],extra:'',crit:x.crit,mult:x.mult,atrDano:x.tipo=='Balístico'?'':'FOR',tipo:x.tipo,alcance:x.alcance||'Corpo a corpo'});
+else if(l=='itens')c.itens.push({nome:x.nome,info:g=='armas'?resumo(g,x):x.info,cat:x.cat,esp:x.esp,texto:ref});
+else c[l].push({nome:x.nome,info:x.info,texto:`${x.info}\n${ref}`});
+salvar();$('#dlg').close();render()}
 function exportar(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(c,null,1)],{type:'application/json'}));a.download=c.nome.replace(/[^\p{L}\p{N}]+/gu,'-')+'.json';a.click()}
 // [PV inicial, PV por nível, PE inicial, PE por nível, SAN inicial, SAN por nível]
 const CLASSES={Combatente:[20,4,2,2,12,3],Especialista:[16,3,3,3,16,4],Ocultista:[12,2,4,4,20,5]};
@@ -267,7 +286,8 @@ if(m&&+m[2]>0){const r=Array.from({length:Math.min(100,(+m[1]||1)*vezes)},()=>d(
 else if(/^\d+$/.test(t)){total+=s*+t;det.push((s<0?'-':'+')+t)}else return null}
 return partes.length?{total,det:det.join(' ')}:null}
 
-document.addEventListener('input',e=>{if(e.target.id=='filtro'){filtro=e.target.value;filtrar()}});
+document.addEventListener('input',e=>{if(e.target.id=='cat-busca'){const t=semAcento(e.target.value);document.querySelectorAll('#cat-lista button').forEach(b=>b.hidden=!b.dataset.busca.includes(t))}
+if(e.target.id=='filtro'){filtro=e.target.value;filtrar()}});
 document.addEventListener('change',e=>{const t=e.target,p=t.dataset.p;if(!p)return;
 set(p,t.type=='checkbox'?t.checked:t.type=='number'||/\.t$/.test(p)?+t.value:t.value);salvar();
 if(t.tagName!='TEXTAREA')setTimeout(()=>{const f=document.activeElement?.dataset?.p;render();if(f)document.querySelector(`[data-p="${f}"]`)?.focus()},150)});
@@ -288,6 +308,8 @@ for(const[rot,f,soma] of [['Dano extra',x.extra,0],['Dano',x.dano,bn]]){if(!f)co
 else if(b.id=='rolar'){const f=$('#livre').value,m=f.replace(/\s/g,'').match(/^(\d{1,2})#d20([+-]\d+)?$/i);
 if(m&&+m[1]>0){const v=Array.from({length:+m[1]},()=>d(20));mostrar(f,Math.max(...v)+(+m[2]||0),`[${v.join(', ')}] ${m[2]||''}`)}
 else{const r=formula(f);r?mostrar(f,r.total,r.det):alert('Use algo como 2d6+3 ou 3#d20+5')}}
+else if(q.cat)abrirCatalogo(q.cat);
+else if(q.pega){const[l,g,i]=q.pega.split(',');pegar(l,g,+i)}
 else if(q.add)abrir(q.add,null,q.tipo);
 else if(q.ed){const[l,i]=q.ed.split(',');abrir(l,+i)}
 else if(q.rm){const[l,i]=q.rm.split(',');if(confirm('Remover "'+c[l][i].nome+'"?')){c[l].splice(+i,1);document.querySelectorAll('#dir details').forEach(x=>x.open=false);salvar();render()}}
@@ -297,7 +319,7 @@ else if(b.id=='exp')exportar();
 else if(b.id=='imp')$('#file').click()});
 
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='livre')$('#rolar').click()});
-$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const a=JSON.parse(await f.text());if(!a.per||!a.atr)throw 0;db.lista.push({...novoAgente(),...a});db.i=db.lista.length-1;tela='agentes';salvar();render()}catch(x){alert('Arquivo não é uma ficha válida.')}e.target.value=''};
+$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const a=JSON.parse(await f.text());if(a.tipo=='catalogo'){localStorage.setItem(CATKEY,JSON.stringify(a));alert('Catálogo importado.');e.target.value='';return}if(!a.per||!a.atr)throw 0;db.lista.push({...novoAgente(),...a});db.i=db.lista.length-1;tela='agentes';salvar();render()}catch(x){alert('Arquivo não é uma ficha nem um catálogo válido.')}e.target.value=''};
 render();
 </script>
 </body>
